@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVP Clinical Assessment Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 700px;
+        }
+
+        .assessment-panel {
+            padding: 40px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .results-panel {
+            padding: 40px;
+            background: white;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .checkbox-item:hover {
+            background: #f8f9fa;
+            border-color: #3498db;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            pointer-events: none;
+        }
+
+        .checkbox-item.selected {
+            background: #e3f2fd;
+            border-color: #3498db;
+            font-weight: 600;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-item:hover {
+            background: #f8f9fa;
+            border-color: #3498db;
+        }
+
+        .radio-item input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            pointer-events: none;
+        }
+
+        .radio-item.selected {
+            background: #e3f2fd;
+            border-color: #3498db;
+            font-weight: 600;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left-color: #ffc107;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .alert-critical {
+            background: #8B0000;
+            color: white;
+            border-left-color: #FF0000;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-display h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .diagnosis-section {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .diagnosis-section h4 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .differential-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .differential-list li {
+            background: white;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #6c757d;
+            font-size: 0.95em;
+        }
+
+        .differential-list li.primary {
+            border-left-color: #28a745;
+            background: #d4edda;
+            font-weight: 600;
+        }
+
+        .differential-list li.likely {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .differential-list li.consider {
+            border-left-color: #17a2b8;
+            background: #d1ecf1;
+        }
+
+        .recommendation {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .recommendation h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .recommendation ul, .recommendation ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .recommendation li {
+            margin: 5px 0;
+        }
+
+        .test-recommendation {
+            background: #fff8e1;
+            border: 2px solid #ff9800;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .test-recommendation h5 {
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+
+        .test-rationale {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .medication-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .medication-table th, .medication-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .medication-table th {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+
+        .warning-sign {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: #c62828;
+        }
+
+        .warning-sign::before {
+            content: "⚠️ ";
+            font-size: 1.2em;
+        }
+
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.875em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .form-control,
+        .form-group.error .form-select {
+            border-color: #dc3545;
+        }
+
+        .form-group.error .validation-error {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .assessment-panel {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+                max-height: none;
+            }
+
+            .results-panel {
+                max-height: none;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Nausea and Vomiting Assessment Tool</h1>
+            <p>Comprehensive Clinical Evaluation & Differential Diagnosis</p>
+        </div>
+
+        <div class="main-content">
+            <div class="assessment-panel">
+                <div class="section">
+                    <h3>Basic Information</h3>
+                    <div class="form-group" id="gestationalAge-group">
+                        <label for="gestationalAge">Gestational Age (weeks)</label>
+                        <input type="number" id="gestationalAge" class="form-control" min="1" max="42" placeholder="Enter weeks" step="0.1">
+                        <div class="validation-error">Please enter a valid gestational age (1-42 weeks)</div>
+                    </div>
+                    <div class="form-group" id="preWeight-group">
+                        <label for="preWeight">Pre-pregnancy Weight (kg)</label>
+                        <input type="number" id="preWeight" class="form-control" placeholder="Enter weight in kg" step="0.1" min="30" max="200">
+                        <div class="validation-error">Please enter a valid pre-pregnancy weight</div>
+                    </div>
+                    <div class="form-group" id="currentWeight-group">
+                        <label for="currentWeight">Current Weight (kg)</label>
+                        <input type="number" id="currentWeight" class="form-control" placeholder="Enter current weight" step="0.1" min="30" max="200">
+                        <div class="validation-error">Please enter a valid current weight</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>PUQE Score Assessment</h3>
+                    <div class="form-group" id="nauseaDuration-group">
+                        <label for="nauseaDuration">Duration of nausea in past 12 hours</label>
+                        <select id="nauseaDuration" class="form-select">
+                            <option value="">Select duration...</option>
+                            <option value="1">0 hours (1 point)</option>
+                            <option value="2">≤1 hour (2 points)</option>
+                            <option value="3">2-3 hours (3 points)</option>
+                            <option value="4">4-6 hours (4 points)</option>
+                            <option value="5">>6 hours (5 points)</option>
+                        </select>
+                        <div class="validation-error">Please select nausea duration</div>
+                    </div>
+
+                    <div class="form-group" id="vomitingEpisodes-group">
+                        <label for="vomitingEpisodes">Vomiting episodes in past 12 hours</label>
+                        <select id="vomitingEpisodes" class="form-select">
+                            <option value="">Select episodes...</option>
+                            <option value="1">0 episodes (1 point)</option>
+                            <option value="2">1-2 episodes (2 points)</option>
+                            <option value="3">3-4 episodes (3 points)</option>
+                            <option value="4">5-6 episodes (4 points)</option>
+                            <option value="5">≥7 episodes (5 points)</option>
+                        </select>
+                        <div class="validation-error">Please select vomiting episodes</div>
+                    </div>
+
+                    <div class="form-group" id="dryHeaves-group">
+                        <label for="dryHeaves">Dry heaves in past 12 hours</label>
+                        <select id="dryHeaves" class="form-select">
+                            <option value="">Select episodes...</option>
+                            <option value="1">0 episodes (1 point)</option>
+                            <option value="2">1-2 episodes (2 points)</option>
+                            <option value="3">3-4 episodes (3 points)</option>
+                            <option value="4">5-6 episodes (4 points)</option>
+                            <option value="5">≥7 episodes (5 points)</option>
+                        </select>
+                        <div class="validation-error">Please select dry heaves episodes</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Symptom Onset & Timing</h3>
+                    <div class="form-group">
+                        <label for="onset">Symptom onset</label>
+                        <select id="onset" class="form-select">
+                            <option value="">Select onset timing...</option>
+                            <option value="early">Before 10 weeks gestation</option>
+                            <option value="late">After 10 weeks gestation</option>
+                            <option value="postpartum">Postpartum</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pattern">Symptom pattern</label>
+                        <select id="pattern" class="form-select">
+                            <option value="">Select symptom pattern...</option>
+                            <option value="morning">Morning predominant</option>
+                            <option value="allday">All day</option>
+                            <option value="evening">Evening predominant</option>
+                            <option value="cyclic">Cyclic/intermittent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Associated Symptoms</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fever" value="fever">
+                            <label for="fever">Fever</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="abdominal_pain" value="abdominal_pain">
+                            <label for="abdominal_pain">Abdominal pain</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="diarrhea" value="diarrhea">
+                            <label for="diarrhea">Diarrhea</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="constipation" value="constipation">
+                            <label for="constipation">Constipation</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="headache" value="headache">
+                            <label for="headache">Headache</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="neurologic" value="neurologic">
+                            <label for="neurologic">Neurologic changes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="hypertension" value="hypertension">
+                            <label for="hypertension">Hypertension</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bilious" value="bilious">
+                            <label for="bilious">Bilious emesis</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="heartburn" value="heartburn">
+                            <label for="heartburn">Heartburn/GERD</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="hot_showers" value="hot_showers">
+                            <label for="hot_showers">Relief with hot showers</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Clinical Examination</h3>
+                    <div class="form-group">
+                        <label for="dehydration">Dehydration signs</label>
+                        <select id="dehydration" class="form-select">
+                            <option value="none">None</option>
+                            <option value="mild">Mild (dry mouth, decreased skin turgor)</option>
+                            <option value="moderate">Moderate (orthostatic changes, tachycardia)</option>
+                            <option value="severe">Severe (hypotension, altered mental status)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ketonuria">Ketonuria</label>
+                        <select id="ketonuria" class="form-select">
+                            <option value="">Select result...</option>
+                            <option value="negative">Negative</option>
+                            <option value="positive">Positive</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thyroid">Thyroid examination</label>
+                        <select id="thyroid" class="form-select">
+                            <option value="">Select examination result...</option>
+                            <option value="normal">Normal</option>
+                            <option value="enlarged">Goiter/enlarged</option>
+                            <option value="nodular">Nodular</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateResults()" id="analyzeBtn">Analyze & Generate Assessment</button>
+            </div>
+
+            <div class="results-panel">
+                <div id="results" class="results">
+                    <div style="text-align: center; padding: 40px; color: #6c757d;">
+                        Complete the assessment form to generate clinical recommendations
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store current assessment data
+        let currentAssessmentData = null;
+
+        // Add interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxItems = document.querySelectorAll('.checkbox-item');
+            checkboxItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Don't trigger if clicking directly on the checkbox or label
+                    if (e.target.type === 'checkbox' || e.target.tagName === 'LABEL') return;
+                    
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    if (checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        this.classList.toggle('selected', checkbox.checked);
+                    }
+                });
+
+                // Handle direct checkbox clicks
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.addEventListener('change', function() {
+                        item.classList.toggle('selected', this.checked);
+                    });
+                }
+            });
+
+            const radioItems = document.querySelectorAll('.radio-item');
+            radioItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Don't trigger if clicking directly on the radio or label
+                    if (e.target.type === 'radio' || e.target.tagName === 'LABEL') return;
+                    
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) {
+                        radio.checked = true;
+                        
+                        // Update visual states for radio group
+                        const groupName = radio.name;
+                        document.querySelectorAll(`input[name="${groupName}"]`).forEach(r => {
+                            const parentItem = r.closest('.radio-item');
+                            if (parentItem) {
+                                parentItem.classList.toggle('selected', r.checked);
+                            }
+                        });
+                    }
+                });
+
+                // Handle direct radio clicks
+                const radio = item.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.addEventListener('change', function() {
+                        if (this.checked) {
+                            // Clear all selections in this group first
+                            document.querySelectorAll(`input[name="${this.name}"]`).forEach(r => {
+                                const parentItem = r.closest('.radio-item');
+                                if (parentItem) {
+                                    parentItem.classList.remove('selected');
+                                }
+                            });
+                            // Select this one
+                            item.classList.add('selected');
+                        }
+                    });
+                }
+            });
+
+            // Add input validation
+            const inputs = document.querySelectorAll('.form-control, .form-select');
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', clearValidationError);
+            });
+        });
+
+        function validateField(e) {
+            const field = e.target;
+            const group = field.closest('.form-group');
+            if (!group) return;
+
+            clearValidationError(e);
+
+            let isValid = true;
+            const value = field.value.trim();
+
+            switch(field.id) {
+                case 'gestationalAge':
+                    isValid = value && parseFloat(value) >= 1 && parseFloat(value) <= 42;
+                    break;
+                case 'preWeight':
+                case 'currentWeight':
+                    isValid = value && parseFloat(value) >= 30 && parseFloat(value) <= 200;
+                    break;
+                case 'nauseaDuration':
+                case 'vomitingEpisodes':
+                case 'dryHeaves':
+                    isValid = value !== '';
+                    break;
+            }
+
+            if (!isValid) {
+                group.classList.add('error');
+            }
+
+            return isValid;
+        }
+
+        function clearValidationError(e) {
+            const group = e.target.closest('.form-group');
+            if (group) {
+                group.classList.remove('error');
+            }
+        }
+
+        function validateForm() {
+            const requiredFields = ['gestationalAge', 'preWeight', 'currentWeight', 'nauseaDuration', 'vomitingEpisodes', 'dryHeaves'];
+            let isValid = true;
+
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    const event = { target: field };
+                    if (!validateField(event)) {
+                        isValid = false;
+                    }
+                }
+            });
+
+            return isValid;
+        }
+
+        function calculateResults() {
+            // Validate form first
+            if (!validateForm()) {
+                alert('Please complete all required fields with valid values.');
+                return;
+            }
+
+            // Disable button during calculation
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.textContent = 'Analyzing...';
+
+            // Get PUQE score
+            const nauseaScore = parseInt(document.getElementById('nauseaDuration').value) || 0;
+            const vomitingScore = parseInt(document.getElementById('vomitingEpisodes').value) || 0;
+            const heaveScore = parseInt(document.getElementById('dryHeaves').value) || 0;
+            const puqeScore = nauseaScore + vomitingScore + heaveScore;
+
+            // Get clinical data
+            const gestationalAge = parseFloat(document.getElementById('gestationalAge').value) || 0;
+            const preWeight = parseFloat(document.getElementById('preWeight').value) || 0;
+            const currentWeight = parseFloat(document.getElementById('currentWeight').value) || 0;
+            const weightLossPercentage = preWeight > 0 ? ((preWeight - currentWeight) / preWeight) * 100 : 0;
+
+            // Get symptom characteristics
+            const onset = document.getElementById('onset').value || '';
+            const pattern = document.getElementById('pattern').value || '';
+            const ketonuria = document.getElementById('ketonuria').value || '';
+            const dehydration = document.getElementById('dehydration').value || '';
+            const thyroid = document.getElementById('thyroid').value || '';
+
+            // Get associated symptoms
+            const associatedSymptoms = [];
+            document.querySelectorAll('.checkbox-item input[type="checkbox"]:checked').forEach(checkbox => {
+                associatedSymptoms.push(checkbox.value);
+            });
+
+            // Generate comprehensive assessment
+            setTimeout(() => {
+                // Store data globally for button functions
+                currentAssessmentData = {
+                    puqeScore,
+                    gestationalAge,
+                    weightLossPercentage,
+                    onset,
+                    pattern,
+                    ketonuria,
+                    dehydration,
+                    thyroid,
+                    associatedSymptoms
+                };
+                
+                const results = generateComprehensiveAssessment(currentAssessmentData);
+                
+                document.getElementById('results').innerHTML = results;
+                document.getElementById('results').classList.add('show');
+                
+                // Re-enable button
+                btn.disabled = false;
+                btn.textContent = 'Analyze & Generate Assessment';
+            }, 500);
+        }
+
+        function showDifferentialDiagnosis() {
+            if (!currentAssessmentData) return;
+            
+            const content = generateDifferentialDiagnosis(currentAssessmentData);
+            const element = document.getElementById('differentialDx');
+            
+            if (element.style.display === 'none') {
+                element.innerHTML = content;
+                element.style.display = 'block';
+                element.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+
+        function showTestRecommendations() {
+            if (!currentAssessmentData) return;
+            
+            const content = generateTestRecommendations(currentAssessmentData);
+            const element = document.getElementById('testRecommendations');
+            
+            if (element.style.display === 'none') {
+                element.innerHTML = content;
+                element.style.display = 'block';
+                element.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+
+        function showTreatmentPlan() {
+            if (!currentAssessmentData) return;
+            
+            const content = generateTreatmentPlan(currentAssessmentData);
+            const element = document.getElementById('treatmentPlan');
+            
+            if (element.style.display === 'none') {
+                element.innerHTML = content;
+                element.style.display = 'block';
+                element.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+
+        function generateComprehensiveAssessment(data) {
+            const {puqeScore, gestationalAge, weightLossPercentage, onset, pattern, ketonuria, dehydration, thyroid, associatedSymptoms} = data;
+
+            // Determine severity and alerts
+            let severity = '';
+            let alertClass = '';
+            let hospitalizeAlert = '';
+
+            if (puqeScore >= 13 || weightLossPercentage >= 5 || ketonuria === 'positive' || dehydration === 'severe') {
+                severity = 'Severe - Hyperemesis Gravidarum';
+                alertClass = 'alert-critical';
+                hospitalizeAlert = `
+                    <div class="alert alert-critical">
+                        🚨 IMMEDIATE HOSPITALIZATION RECOMMENDED 🚨
+                        <br>Patient meets criteria for hyperemesis gravidarum requiring inpatient management
+                    </div>
+                `;
+            } else if (puqeScore >= 7 || dehydration === 'moderate') {
+                severity = 'Moderate NVP';
+                alertClass = 'alert-warning';
+            } else if (puqeScore >= 4) {
+                severity = 'Mild NVP';
+                alertClass = 'alert-success';
+            } else {
+                severity = 'Minimal symptoms';
+                alertClass = 'alert-success';
+            }
+
+            // Check for red flags suggesting non-pregnancy causes
+            let redFlags = '';
+            if (onset === 'late' || onset === 'postpartum') {
+                redFlags += `
+                    <div class="warning-sign">
+                        Late onset (>10 weeks) or postpartum nausea/vomiting suggests non-pregnancy etiology
+                    </div>
+                `;
+            }
+
+            if (associatedSymptoms.includes('fever') || associatedSymptoms.includes('neurologic') || associatedSymptoms.includes('bilious')) {
+                redFlags += `
+                    <div class="warning-sign">
+                        Associated symptoms suggest serious underlying pathology requiring immediate evaluation
+                    </div>
+                `;
+            }
+
+            return `
+                ${hospitalizeAlert}
+                ${redFlags}
+                
+                <div class="score-display">
+                    <h2>PUQE Score: ${puqeScore}</h2>
+                    <p>Weight Loss: ${weightLossPercentage.toFixed(1)}%</p>
+                    <p>Gestational Age: ${gestationalAge} weeks</p>
+                </div>
+                
+                <div class="alert ${alertClass}">
+                    <strong>Primary Assessment: ${severity}</strong>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="showDifferentialDiagnosis()" style="margin-bottom: 10px;">
+                        🔍 Show Differential Diagnosis
+                    </button>
+                    <div id="differentialDx" style="display: none;"></div>
+                    
+                    <button class="btn" onclick="showTestRecommendations()" style="margin-bottom: 10px;">
+                        🧪 Show Test Recommendations
+                    </button>
+                    <div id="testRecommendations" style="display: none;"></div>
+                    
+                    <button class="btn" onclick="showTreatmentPlan()">
+                        💊 Show Treatment Plan
+                    </button>
+                    <div id="treatmentPlan" style="display: none;"></div>
+                </div>
+            `;
+        }
+
+        function generateDifferentialDiagnosis(data) {
+            const {gestationalAge, onset, associatedSymptoms, thyroid, pattern} = data;
+            
+            let primaryDx = [];
+            let likelyDx = [];
+            let considerDx = [];
+
+            // Primary pregnancy-related causes
+            if (gestationalAge <= 20 && onset === 'early') {
+                primaryDx.push('Nausea and vomiting of pregnancy (NVP)');
+                if (data.puqeScore >= 13 || data.weightLossPercentage >= 5) {
+                    primaryDx.push('Hyperemesis gravidarum');
+                }
+            }
+
+            // Late pregnancy causes
+            if (gestationalAge > 20 && (associatedSymptoms.includes('hypertension') || associatedSymptoms.includes('abdominal_pain'))) {
+                likelyDx.push('Preeclampsia/HELLP syndrome');
+                likelyDx.push('Acute fatty liver of pregnancy');
+            }
+
+            // Endocrine causes
+            if (thyroid === 'enlarged' || (gestationalAge <= 12 && !associatedSymptoms.includes('fever'))) {
+                likelyDx.push('Gestational transient thyrotoxicosis');
+                considerDx.push('Graves\' disease');
+                considerDx.push('Hyperparathyroidism');
+            }
+
+            // GI causes
+            if (associatedSymptoms.includes('abdominal_pain') || associatedSymptoms.includes('heartburn')) {
+                likelyDx.push('Gastroesophageal reflux disease');
+                likelyDx.push('Peptic ulcer disease');
+                considerDx.push('Cholecystitis');
+                considerDx.push('Pancreatitis');
+            }
+
+            if (associatedSymptoms.includes('bilious') || associatedSymptoms.includes('constipation')) {
+                likelyDx.push('Bowel obstruction');
+                considerDx.push('Gastroparesis');
+            }
+
+            // Infectious causes
+            if (associatedSymptoms.includes('fever') || associatedSymptoms.includes('diarrhea')) {
+                likelyDx.push('Viral gastroenteritis');
+                likelyDx.push('Bacterial gastroenteritis');
+                considerDx.push('Urinary tract infection');
+                considerDx.push('Hepatitis');
+            }
+
+            // CNS causes
+            if (associatedSymptoms.includes('headache') || associatedSymptoms.includes('neurologic')) {
+                likelyDx.push('Migraine');
+                considerDx.push('Increased intracranial pressure');
+                considerDx.push('CNS malignancy');
+            }
+
+            // Drug-related
+            if (onset === 'late' || pattern === 'cyclic') {
+                considerDx.push('Medication-induced nausea');
+                if (associatedSymptoms.includes('hot_showers')) {
+                    likelyDx.push('Cannabinoid hyperemesis syndrome');
+                }
+            }
+
+            // Other metabolic
+            considerDx.push('Diabetic ketoacidosis');
+            considerDx.push('Uremia');
+            considerDx.push('Addison\'s disease');
+
+            return `
+                <div class="diagnosis-section">
+                    <h4>🔍 Differential Diagnosis</h4>
+                    <ul class="differential-list">
+                        ${primaryDx.map(dx => `<li class="primary">Primary: ${dx}</li>`).join('')}
+                        ${likelyDx.map(dx => `<li class="likely">Likely: ${dx}</li>`).join('')}
+                        ${considerDx.map(dx => `<li class="consider">Consider: ${dx}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function generateTestRecommendations(data) {
+            const {associatedSymptoms, thyroid, dehydration, onset, gestationalAge} = data;
+            let tests = [];
+
+            // Basic pregnancy-related tests
+            if (dehydration !== 'none' || data.puqeScore >= 7) {
+                tests.push({
+                    test: 'Basic Metabolic Panel',
+                    rationale: 'Assess electrolyte abnormalities, kidney function, and acid-base status in dehydrated patients'
+                });
+                tests.push({
+                    test: 'Complete Blood Count',
+                    rationale: 'Evaluate for hemoconcentration (dehydration) and infection'
+                });
+                tests.push({
+                    test: 'Liver Function Tests',
+                    rationale: 'Screen for hyperemesis-related hepatic dysfunction or pregnancy-related liver disease'
+                });
+                tests.push({
+                    test: 'Urinalysis with ketones',
+                    rationale: 'Detect ketonuria (starvation) and rule out urinary tract infection'
+                });
+            }
+
+            // Thyroid assessment
+            if (thyroid === 'enlarged' || gestationalAge <= 12) {
+                tests.push({
+                    test: 'TSH, Free T4',
+                    rationale: 'Rule out hyperthyroidism; gestational transient thyrotoxicosis occurs in 3-11% of hyperemesis cases'
+                });
+            }
+
+            // Late pregnancy or concerning features
+            if (gestationalAge > 20 && associatedSymptoms.includes('hypertension')) {
+                tests.push({
+                    test: 'Platelet count, LDH, AST/ALT',
+                    rationale: 'Screen for HELLP syndrome in late pregnancy with hypertension'
+                });
+                tests.push({
+                    test: 'Uric acid, 24hr urine protein',
+                    rationale: 'Evaluate for preeclampsia'
+                });
+            }
+
+            // GI causes
+            if (associatedSymptoms.includes('abdominal_pain')) {
+                tests.push({
+                    test: 'Amylase/Lipase',
+                    rationale: 'Rule out pancreatitis (can be elevated 5x in hyperemesis vs 10x in acute pancreatitis)'
+                });
+                tests.push({
+                    test: 'Right upper quadrant ultrasound',
+                    rationale: 'Evaluate for cholecystitis, cholelithiasis'
+                });
+            }
+
+            // Infectious workup
+            if (associatedSymptoms.includes('fever')) {
+                tests.push({
+                    test: 'Blood cultures, urinalysis',
+                    rationale: 'Rule out systemic infection or urinary tract infection'
+                });
+                tests.push({
+                    test: 'Stool culture/PCR if diarrhea',
+                    rationale: 'Identify infectious gastroenteritis'
+                });
+            }
+
+            // Refractory cases
+            if (data.puqeScore >= 13 || onset === 'late') {
+                tests.push({
+                    test: 'H. pylori stool antigen',
+                    rationale: 'H. pylori infection associated with hyperemesis (OR 3.21); can use stool test safely in pregnancy'
+                });
+            }
+
+            // Cannabis use screening
+            if (associatedSymptoms.includes('hot_showers') || data.pattern === 'cyclic') {
+                tests.push({
+                    test: 'Urine drug screen',
+                    rationale: 'Screen for cannabinoid hyperemesis syndrome (relief with hot showers is pathognomonic)'
+                });
+            }
+
+            // CNS causes
+            if (associatedSymptoms.includes('neurologic') || associatedSymptoms.includes('headache')) {
+                tests.push({
+                    test: 'Head CT/MRI',
+                    rationale: 'Rule out increased intracranial pressure, CNS pathology'
+                });
+            }
+
+            return `
+                <div class="recommendation">
+                    <h4>🧪 Recommended Laboratory & Imaging Studies</h4>
+                    ${tests.map(test => `
+                        <div class="test-recommendation">
+                            <h5>${test.test}</h5>
+                            <div class="test-rationale">Rationale: ${test.rationale}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function generateTreatmentPlan(data) {
+            const {puqeScore, weightLossPercentage, dehydration, gestationalAge, associatedSymptoms} = data;
+
+            // Determine if hospitalization needed
+            const needsHospitalization = puqeScore >= 13 || weightLossPercentage >= 5 || dehydration === 'severe' || dehydration === 'moderate';
+
+            if (needsHospitalization) {
+                return `
+                    <div class="recommendation">
+                        <h4>🏥 Inpatient Management Protocol</h4>
+                        
+                        <p><strong>Immediate Actions:</strong></p>
+                        <ul>
+                            <li>IV access and aggressive fluid resuscitation</li>
+                            <li>NPO initially, then advance diet as tolerated</li>
+                            <li>Thiamine 100-200mg IV (prevent Wernicke encephalopathy)</li>
+                            <li>Multivitamin IV daily</li>
+                        </ul>
+
+                        <p><strong>Antiemetic Regimen:</strong></p>
+                        <table class="medication-table">
+                            <tr><th>First Line</th><th>Dose</th><th>Notes</th></tr>
+                            <tr><td>Ondansetron</td><td>4-8mg IV q8h</td><td>${gestationalAge < 10 ? 'Discuss risk/benefit <10 weeks' : 'Safe after 10 weeks'}</td></tr>
+                            <tr><td>Metoclopramide</td><td>10mg IV q8h</td><td>Watch for dystonia</td></tr>
+                            <tr><td>Promethazine</td><td>25mg PO/rectal q4h</td><td>Avoid IV route</td></tr>
+                        </table>
+
+                        ${gestationalAge > 10 ? `
+                        <p><strong>Refractory Cases:</strong></p>
+                        <ul>
+                            <li>Methylprednisolone 125mg IV + oral prednisone taper</li>
+                            <li>Consider chlorpromazine if steroids contraindicated</li>
+                        </ul>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="recommendation">
+                        <h4>🏠 Outpatient Management</h4>
+                        
+                        <p><strong>Conservative Measures:</strong></p>
+                        <ul>
+                            <li>Small frequent meals, avoid empty stomach</li>
+                            <li>Eliminate triggers (odors, spicy/fatty foods)</li>
+                            <li>Protein-dominant foods, cold beverages</li>
+                            <li>Ginger supplements 1-1.5g daily</li>
+                        </ul>
+
+                        <p><strong>Pharmacologic Treatment:</strong></p>
+                        <ol>
+                            <li><strong>Start:</strong> Pyridoxine 25mg TID</li>
+                            <li><strong>Add:</strong> Doxylamine 12.5mg + Pyridoxine 12.5mg (2 tabs HS, up to 4 tabs daily)</li>
+                            <li><strong>Escalate:</strong> Diphenhydramine 25-50mg q6h PRN</li>
+                            <li><strong>Consider:</strong> Metoclopramide 10mg TID</li>
+                        </ol>
+
+                        ${associatedSymptoms.includes('heartburn') ? `
+                        <p><strong>Adjunctive Therapy:</strong></p>
+                        <ul>
+                            <li>Calcium carbonate or aluminum hydroxide antacids</li>
+                            <li>H2 blocker: Cimetidine 200-400mg BID</li>
+                        </ul>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
